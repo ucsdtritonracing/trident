@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Python formatting/lint: ruff format and check"""
 
-from tools.linter.lint_common import find_files, run, run_batched
+from pathlib import Path
+
+from tools.linter.lint_common import find_files, run, run_batched, select_files
 
 PY_EXCLUDE_DIRS = {
     "build",
@@ -16,16 +18,28 @@ PY_EXCLUDE_DIRS = {
 }
 
 
+def _format_check(py_files: list[str]) -> bool:
+    if not py_files:
+        return True
+    print("Checking Python formatting...")
+    return run_batched(["ruff", "format", "--check", "--diff", "--config", "ruff.toml"], py_files)
+
+
+def python_format_check(paths: list[str] | None = None) -> bool:
+    """Check ruff format only, on the given files or on every Python file if paths is None."""
+    if paths is None:
+        files: list[Path] = find_files({".py"}, PY_EXCLUDE_DIRS)
+    else:
+        files = select_files(paths, {".py"}, PY_EXCLUDE_DIRS)
+    return _format_check(list(map(str, files)))
+
+
 def python_check() -> bool:
     py_files = list(map(str, find_files({".py"}, PY_EXCLUDE_DIRS)))
     if not py_files:
         return True
 
-    ok = True
-    print("Checking Python formatting...")
-    fmt_cmd = ["ruff", "format", "--check", "--diff", "--config", "ruff.toml"]
-    if not run_batched(fmt_cmd, py_files):
-        ok = False
+    ok = _format_check(py_files)
 
     print("Checking Python lint...")
     lint_cmd = ["ruff", "check", "--config", "ruff.toml"]
