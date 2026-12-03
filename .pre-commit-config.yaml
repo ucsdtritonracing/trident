@@ -2,8 +2,10 @@ repos:
   - repo: local
     hooks:
       - id: trident-format-check
-        name: Trident format and lint check
+        name: Trident format check
         entry: bash tools/scripts/pre-commit-check.sh
         language: system
-        pass_filenames: false
-        always_run: true
+        # Only run when C, C++ or Python files are staged, and pass just those files in.
+        types_or: [c, c++, python]
+        # Check every staged file in one run so the output isn't split across processes.
+        require_serial: true

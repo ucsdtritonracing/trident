@@ -17,7 +17,7 @@ from pathlib import Path
 
 from tools.core import COMPILE_COMMANDS_HOST_PATH, COMPILE_COMMANDS_STM32_PATH, REPO_ROOT
 from tools.linter.clang_tidy_args import host_args, stm32_args
-from tools.linter.lint_common import find_files, run_batched, run_parallel
+from tools.linter.lint_common import find_files, run_batched, run_parallel, select_files
 
 CPP_EXTENSIONS = {".cpp", ".cc", ".cxx", ".c", ".h", ".hpp"}
 CPP_EXCLUDE_DIRS = {
@@ -90,19 +90,28 @@ def _warn_untracked(all_files: set[Path], known: set[Path]) -> None:
         print(f"  {f}")
 
 
-def cpp_check() -> bool:
-    ok = True
+def _format_check(cpp_files: list[Path]) -> bool:
+    if not cpp_files:
+        return True
+    print("Checking C++ formatting...")
+    return run_batched(
+        ["clang-format", "--style=file", "--dry-run", "--Werror"], list(map(str, cpp_files))
+    )
 
+
+def cpp_format_check(paths: list[str] | None = None) -> bool:
+    """Check clang-format only, on the given files or on every C++ file if paths is None."""
+    if paths is None:
+        return _format_check(find_files(CPP_EXTENSIONS, CPP_EXCLUDE_DIRS))
+    return _format_check(select_files(paths, CPP_EXTENSIONS, CPP_EXCLUDE_DIRS))
+
+
+def cpp_check() -> bool:
     # find_files() is the single source of truth for "every C++ file that
     # exists" - used for clang-format directly, and as the universe we
     # cross-check the compile databases against for clang-tidy coverage.
     cpp_files = find_files(CPP_EXTENSIONS, CPP_EXCLUDE_DIRS)
-    if cpp_files:
-        print("Checking C++ formatting...")
-        if not run_batched(
-            ["clang-format", "--style=file", "--dry-run", "--Werror"], list(map(str, cpp_files))
-        ):
-            ok = False
+    ok = _format_check(cpp_files)
 
     all_rel_files = {p.relative_to(REPO_ROOT) for p in cpp_files}
     host_files = _db_files(COMPILE_COMMANDS_HOST_PATH)

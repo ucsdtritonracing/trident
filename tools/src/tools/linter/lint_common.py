@@ -99,23 +99,50 @@ def run_batched(base_cmd: list[str], files: list[str], max_arg_chars: int = 6000
     return ok
 
 
-def find_files(extensions: set[str], exclude_dirs: set[str]) -> list[Path]:
-    """Find files under REPO_ROOT with the given extensions, skipping excluded dirs.
+def _is_excluded_dir(rel_dir: tuple[str, ...], exclude_dirs: set[str]) -> bool:
+    """Whether a repo-relative directory, or any directory above it, is excluded.
 
     exclude_dirs entries may be a bare directory name (e.g. "build" or
     ".venv"), which is excluded at ANY depth, or a "a/b" style repo-relative
     path, which is only excluded at that exact location.
     """
-    bare_names = {d for d in exclude_dirs if "/" not in d}
-    anchored_parts = {tuple(d.split("/")) for d in exclude_dirs if "/" in d}
+    for entry in exclude_dirs:
+        if "/" in entry:
+            anchored = tuple(entry.split("/"))
+            if rel_dir[: len(anchored)] == anchored:
+                return True
+        elif entry in rel_dir:
+            return True
+    return False
 
+
+def find_files(extensions: set[str], exclude_dirs: set[str]) -> list[Path]:
+    """Find files under REPO_ROOT with the given extensions, skipping excluded dirs.
+
+    See _is_excluded_dir() for the format of exclude_dirs.
+    """
     matches: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(REPO_ROOT):
         rel_dir = Path(dirpath).relative_to(REPO_ROOT).parts
         # Prune in place so os.walk never descends into excluded directories. Rebinding the name
         # instead of assigning to the slice would leave the walk unchanged.
-        dirnames[:] = [
-            d for d in dirnames if d not in bare_names and (*rel_dir, d) not in anchored_parts
-        ]
+        dirnames[:] = [d for d in dirnames if not _is_excluded_dir((*rel_dir, d), exclude_dirs)]
         matches.extend(Path(dirpath, f) for f in filenames if Path(f).suffix in extensions)
     return sorted(matches)
+
+
+def select_files(paths: list[str], extensions: set[str], exclude_dirs: set[str]) -> list[Path]:
+    """Filter a list of file paths, such as the staged files pre-commit passes in, with the same
+    rules find_files() uses. Relative paths are taken from REPO_ROOT.
+    """
+    selected: list[Path] = []
+    for raw in paths:
+        path = REPO_ROOT / raw
+        if path.suffix not in extensions or not path.is_file():
+            continue
+        # Exclusions are repo-relative, so they can't apply to a file outside the repo.
+        rel_dir = path.relative_to(REPO_ROOT).parts[:-1] if path.is_relative_to(REPO_ROOT) else ()
+        if _is_excluded_dir(rel_dir, exclude_dirs):
+            continue
+        selected.append(path)
+    return sorted(selected)
