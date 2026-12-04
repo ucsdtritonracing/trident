@@ -7,12 +7,12 @@ namespace Platform::Clock {
 
 class Stm32Peripheral : public Peripheral {
 public:
-    explicit Stm32Peripheral(TIM_HandleTypeDef* timer);
+    constexpr explicit Stm32Peripheral(TIM_HandleTypeDef& timer) : timer(timer) {}
 
     Core::Timestamp Now() override;
 
 private:
-    TIM_HandleTypeDef* timer;
+    TIM_HandleTypeDef& timer;
 };
 
 } // namespace Platform::Clock
