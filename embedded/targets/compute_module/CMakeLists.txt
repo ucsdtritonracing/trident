@@ -43,4 +43,5 @@ endif()
 target_link_libraries(embedded_target PRIVATE
     # Required implementation libraries
     can
+    clock
 )
