@@ -7,12 +7,12 @@ namespace Platform::I2c {
 /// STM32 I2C peripheral - stub
 class Stm32Peripheral : public Peripheral {
 public:
-    StartStatus StartRawWrite(Transfer& transfer) override;
-    StartStatus StartRawRead(Transfer& transfer) override;
-    StartStatus StartRegisterWrite(Transfer& transfer, uint16_t reg,
-                                   RegisterSize reg_size) override;
-    StartStatus StartRegisterRead(Transfer& transfer, uint16_t reg, RegisterSize reg_size) override;
+    /// Stub: always returns ERROR.
+    StartStatus Start(Transfer& transfer) override;
+    /// Returns the transfer's current status.
     TransferStatus Poll(const Transfer& transfer) override;
+    /// Stub: does nothing.
+    void Update() override;
 };
 
 } // namespace Platform::I2c

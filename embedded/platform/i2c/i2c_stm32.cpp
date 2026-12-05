@@ -4,20 +4,10 @@
 
 namespace Platform::I2c {
 
-StartStatus Stm32Peripheral::StartRawWrite(Transfer& transfer) { return StartStatus::ERROR; }
-
-StartStatus Stm32Peripheral::StartRawRead(Transfer& transfer) { return StartStatus::ERROR; }
-
-StartStatus Stm32Peripheral::StartRegisterWrite(Transfer& transfer, uint16_t reg,
-                                                RegisterSize reg_size) {
-    return StartStatus::ERROR;
-}
-
-StartStatus Stm32Peripheral::StartRegisterRead(Transfer& transfer, uint16_t reg,
-                                               RegisterSize reg_size) {
-    return StartStatus::ERROR;
-}
+StartStatus Stm32Peripheral::Start(Transfer& transfer) { return StartStatus::ERROR; }
 
 TransferStatus Stm32Peripheral::Poll(const Transfer& transfer) { return transfer.status; }
+
+void Stm32Peripheral::Update() {}
 
 } // namespace Platform::I2c
