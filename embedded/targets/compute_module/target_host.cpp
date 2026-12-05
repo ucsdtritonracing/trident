@@ -31,6 +31,7 @@ Platform::Can::HostPeripheral host_can2{zmq_ctx, MakeAddress(CAN2_PORTS.send),
                                         MakeAddress(CAN2_PORTS.receive)};
 
 Platform::Clock::HostPeripheral host_clock;
+
 } // namespace
 
 namespace Target {

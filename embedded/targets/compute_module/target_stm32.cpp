@@ -12,12 +12,10 @@
 
 namespace Target {
 
-constinit Platform::Clock::Stm32Peripheral stm32_clock{htim2};
-
 constinit Peripherals peripherals{
     .can1 = Stm32::can1,
     .can2 = Stm32::can2,
-    .clock = stm32_clock,
+    .clock = Stm32::clock,
 };
 
 // Defined in cubemx/Core/Src/main.c
@@ -34,13 +32,14 @@ void Init() {
     MX_TIM2_Init();
 
     // Peripheral setup
+    if (!Stm32::clock.Start()) {
+        Error_Handler();
+    }
+
     if (!Stm32::can1.Start()) {
         Error_Handler();
     }
     if (!Stm32::can2.Start()) {
-        Error_Handler();
-    }
-    if (HAL_TIM_Base_Start(&htim2) != HAL_OK) {
         Error_Handler();
     }
 
