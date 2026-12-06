@@ -39,10 +39,11 @@ run app: (build "host")
     ./build/host/embedded/app/{{app}}/{{app}}
 
 
+# Only checks staged files
 format-check target = "all":
     python -m tools.linter.lint check {{target}}
 
-
+# Only fixes staged files
 format target = "all":
     python -m tools.linter.lint fix {{target}}
 
@@ -60,6 +61,6 @@ build-proto:
 
 test: (build "host") unit-test integration-test
 
-# rn same as format-check but good if we add other hooks
+# Run the pre-commit hooks (formatters only) on every file, not just staged ones
 check-hooks:
-    pixi run pre-commit run --all-files
+    pre-commit run --all-files
