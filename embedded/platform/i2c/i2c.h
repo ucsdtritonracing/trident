@@ -49,11 +49,12 @@ enum class Operation : uint8_t {
 struct Request {
     /// 7-bit device address, unshifted.
     uint8_t address;
-    /// Kind of transaction. Set by the Start*() helpers.
+    /// Kind of transaction.
     Operation op = Operation::RAW_READ;
-    /// Register address. Set by StartRegister*(), ignored for RAW_* operations.
+    /// Register address. Must be set for REGISTER_* operations, since leaving it out silently uses
+    /// register 0. Ignored for RAW_* operations.
     uint16_t reg = 0;
-    /// Size of the register address. Set by StartRegister*(), ignored for RAW_* operations.
+    /// Size of the register address. Ignored for RAW_* operations.
     RegisterSize reg_size = RegisterSize::ONE_BYTE;
     /**
      * Max time from when the transfer goes on the bus (time waiting in the queue doesn't count)
@@ -80,52 +81,40 @@ class Peripheral {
 public:
     virtual ~Peripheral() = default;
 
-    /// Queue a transfer using the operation set in transfer.request.op.
-    virtual StartStatus Start(Transfer& transfer) = 0;
+    /**
+     * Queue a transfer using the settings in transfer.request.
+     *
+     * If it is queued, transfer.status is set to QUEUED. Otherwise the transfer is left unchanged,
+     * including its status, since it may still be queued from an earlier call.
+     *
+     * @param transfer The transfer to queue.
+     * @return STARTED if queued, BUSY if the queue is full, INVALID if the transfer is already
+     * queued or on the bus or its request is invalid, or ERROR for any other failure.
+     */
+    [[nodiscard]] StartStatus Start(Transfer& transfer) {
+        const TransferStatus status = transfer.status;
+        if (status == TransferStatus::QUEUED || status == TransferStatus::IN_PROGRESS) {
+            return StartStatus::INVALID;
+        }
+        return Enqueue(transfer);
+    }
 
     /// Get the current status of a transfer.
     virtual TransferStatus Poll(const Transfer& transfer) = 0;
 
-    /// Stop the transfer on the bus with TIMEOUT if it has run past its request.timeout. Call once
-    /// per control cycle.
-    virtual void Update() = 0;
-
-    /// Queue a write of the buffer to the device.
-    StartStatus StartRawWrite(Transfer& transfer) {
-        return StartWith(transfer, Operation::RAW_WRITE);
-    }
-
-    /// Queue a read from the device into the buffer.
-    StartStatus StartRawRead(Transfer& transfer) {
-        return StartWith(transfer, Operation::RAW_READ);
-    }
-
-    /// Queue a write of the buffer to a register on the device.
-    StartStatus StartRegisterWrite(Transfer& transfer, uint16_t reg, RegisterSize reg_size) {
-        return StartWith(transfer, Operation::REGISTER_WRITE, reg, reg_size);
-    }
-
-    /// Queue a read from a register on the device into the buffer.
-    StartStatus StartRegisterRead(Transfer& transfer, uint16_t reg, RegisterSize reg_size) {
-        return StartWith(transfer, Operation::REGISTER_READ, reg, reg_size);
-    }
-
-private:
     /**
-     * Fill in the request and queue the transfer. Refuses a transfer that is still queued or on
-     * the bus, so its request isn't changed while the peripheral may be reading it.
+     * Stop the transfer on the bus with TIMEOUT if it has run past its request.timeout. Call once
+     * per control cycle.
+     * @param now The current time.
      */
-    StartStatus StartWith(Transfer& transfer, Operation op, uint16_t reg = 0,
-                          RegisterSize reg_size = RegisterSize::ONE_BYTE) {
-        TransferStatus status = transfer.status;
-        if (status == TransferStatus::QUEUED || status == TransferStatus::IN_PROGRESS) {
-            return StartStatus::INVALID;
-        }
-        transfer.request.op = op;
-        transfer.request.reg = reg;
-        transfer.request.reg_size = reg_size;
-        return Start(transfer);
-    }
+    virtual void Update(Core::Timestamp now) = 0;
+
+protected:
+    /**
+     * Add a transfer to the queue. Called by Start() after checking that the transfer isn't already
+     * queued or on the bus. Implementations must follow the status rules documented on Start().
+     */
+    virtual StartStatus Enqueue(Transfer& transfer) = 0;
 };
 
 } // namespace Platform::I2c

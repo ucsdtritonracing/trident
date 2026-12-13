@@ -4,10 +4,10 @@
 
 namespace Platform::I2c {
 
-StartStatus Stm32Peripheral::Start(Transfer& transfer) { return StartStatus::ERROR; }
-
 TransferStatus Stm32Peripheral::Poll(const Transfer& transfer) { return transfer.status; }
 
-void Stm32Peripheral::Update() {}
+void Stm32Peripheral::Update(Core::Timestamp now) {}
+
+StartStatus Stm32Peripheral::Enqueue(Transfer& transfer) { return StartStatus::ERROR; }
 
 } // namespace Platform::I2c
