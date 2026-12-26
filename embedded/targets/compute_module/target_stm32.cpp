@@ -23,7 +23,9 @@ constinit Peripherals peripherals{
 // NOLINTNEXTLINE(readability-identifier-naming): CubeMX generated signature
 extern "C" void SystemClock_Config();
 
-void Init() {
+// No command line arguments on STM32, so parameters are purposely unnamed and unused.
+// NOLINTNEXTLINE(readability-named-parameter)
+void Init(int, char*[]) {
     // CubeMX initialization calls
     HAL_Init();
     SystemClock_Config();

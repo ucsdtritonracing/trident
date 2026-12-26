@@ -5,8 +5,8 @@
 #include "targets/compute_module/target.h"
 #include "version/git_hash.h"
 
-int main() {
-    Target::Init();
+int main(int argc, char* argv[]) {
+    Target::Init(argc, argv);
     printf("Rear app running!\n");
     printf("Git hash: %08" PRIx32 "\n", Version::GIT_HASH);
     return 0;

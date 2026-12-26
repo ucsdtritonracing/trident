@@ -17,6 +17,6 @@ struct Peripherals {
 
 extern constinit Peripherals peripherals;
 
-void Init();
+void Init(int argc, char* argv[]);
 
 } // namespace Target

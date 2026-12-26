@@ -45,6 +45,6 @@ constinit Peripherals peripherals{
     .clock = host_clock,
 };
 
-void Init() { printf("Running on host!\n"); }
+void Init(int argc, char* argv[]) { printf("Running on host!\n"); }
 
 } // namespace Target
