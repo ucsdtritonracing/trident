@@ -25,7 +25,7 @@ if(EMBEDDED_PLATFORM STREQUAL "host")
     add_subdirectory(shared/protocol)
     
     find_package(cppzmq REQUIRED)
-    find_package(cli11 REQUIRED)
+    find_package(CLI11 REQUIRED)
     if(TRIDENT_BUILD_TESTS)
         find_package(GTest REQUIRED)
         include(GoogleTest)
