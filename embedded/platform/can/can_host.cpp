@@ -2,6 +2,7 @@
 
 #include "platform/can/can.h"
 
+#include <cstdio>
 #include <zmq.hpp>
 
 namespace Platform::Can {
@@ -16,9 +17,15 @@ bool HostPeripheral::Start(zmq::context_t& zmq_ctx,
         return false;
     }
 
-    sub_socket.set(zmq::sockopt::subscribe, "");
-    pub_socket.bind(pub_endpoint);
-    sub_socket.connect(sub_endpoint);
+    try {
+        sub_socket.set(zmq::sockopt::subscribe, "");
+        pub_socket.bind(pub_endpoint);
+        sub_socket.connect(sub_endpoint);
+    } catch (const zmq::error_t& e) {
+        fprintf(stderr, "Failed to start CAN (send %s, receive %s): %s\n",
+                pub_endpoint.c_str(), sub_endpoint.c_str(), e.what());
+        return false;
+    }
 
     return true;
 }
