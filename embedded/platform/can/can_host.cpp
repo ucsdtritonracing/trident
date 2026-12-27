@@ -6,6 +6,23 @@
 
 namespace Platform::Can {
 
+bool HostPeripheral::Start(zmq::context_t& zmq_ctx,
+                           const std::string& pub_endpoint,
+                           const std::string& sub_endpoint) {
+    sub_socket = zmq::socket_t{zmq_ctx, zmq::socket_type::sub};
+    pub_socket = zmq::socket_t{zmq_ctx, zmq::socket_type::pub};
+
+    if (pub_endpoint.empty() || sub_endpoint.empty()) {
+        return false;
+    }
+
+    sub_socket.set(zmq::sockopt::subscribe, "");
+    pub_socket.bind(pub_endpoint);
+    sub_socket.connect(sub_endpoint);
+
+    return true;
+}
+
 SendStatus HostPeripheral::Send(const Message& message) {
     if (message.length > MAX_CAN_DATA_LENGTH) {
         return SendStatus::ERROR;
