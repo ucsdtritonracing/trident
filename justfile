@@ -34,9 +34,9 @@ clean target="all":
     python -m tools.linter.cmake_target clean {{target}}
 
 
-run app: (build "host")
+run app *args: (build "host")
     @printf "\n"
-    ./build/host/embedded/app/{{app}}/{{app}}
+    ./build/host/embedded/app/{{app}}/{{app}} {{args}}
 
 
 format-check target = "all":
