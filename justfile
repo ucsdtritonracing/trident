@@ -51,7 +51,7 @@ unit-test: (build "host")
     ctest --preset host
 
 
-integration-test:
+integration-test: (build "host")
     pytest tests/integration -v
 
 build-proto: 
