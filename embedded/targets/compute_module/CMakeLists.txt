@@ -40,6 +40,8 @@ if(EMBEDDED_PLATFORM STREQUAL "stm32")
     target_link_libraries(embedded_target PRIVATE
         "$<LINK_LIBRARY:WHOLE_ARCHIVE,embedded_target_cubemx>"
     )
+elseif(EMBEDDED_PLATFORM STREQUAL "host")
+    target_link_libraries(embedded_target PRIVATE CLI11::CLI11)
 endif()
 
 target_link_libraries(embedded_target PRIVATE

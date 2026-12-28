@@ -2,9 +2,32 @@
 
 #include "platform/can/can.h"
 
+#include <cstdio>
 #include <zmq.hpp>
 
 namespace Platform::Can {
+
+bool HostPeripheral::Start(zmq::context_t& zmq_ctx, const std::string& pub_endpoint,
+                           const std::string& sub_endpoint) {
+    sub_socket = zmq::socket_t{zmq_ctx, zmq::socket_type::sub};
+    pub_socket = zmq::socket_t{zmq_ctx, zmq::socket_type::pub};
+
+    if (pub_endpoint.empty() || sub_endpoint.empty()) {
+        return false;
+    }
+
+    try {
+        sub_socket.set(zmq::sockopt::subscribe, "");
+        pub_socket.bind(pub_endpoint);
+        sub_socket.connect(sub_endpoint);
+    } catch (const zmq::error_t& e) {
+        fprintf(stderr, "Failed to start CAN (send %s, receive %s): %s\n", pub_endpoint.c_str(),
+                sub_endpoint.c_str(), e.what());
+        return false;
+    }
+
+    return true;
+}
 
 SendStatus HostPeripheral::Send(const Message& message) {
     if (message.length > MAX_CAN_DATA_LENGTH) {

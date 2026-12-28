@@ -17,6 +17,12 @@ struct Peripherals {
 
 extern constinit Peripherals peripherals;
 
-void Init();
+/**
+ * @brief Initialize the target. Parameters only used on host.
+ *
+ * @param argc Argument count.
+ * @param argv Array of argument strings.
+ */
+void Init(int argc, char* argv[]);
 
 } // namespace Target

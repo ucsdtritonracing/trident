@@ -23,6 +23,7 @@ cppzmq = "*"
 pkg-config = "*"
 clang-tools = "*"
 libprotobuf = "==7.35.1"
+cli11 = "*"
 
 # Python dependencies
 python = ">=3.11"

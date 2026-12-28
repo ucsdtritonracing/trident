@@ -1,4 +1,4 @@
-
+#include <cstdlib>
 #include <cstdio>
 #include <string>
 
@@ -8,6 +8,7 @@
 #include "platform/clock/clock_host.h"
 
 #include <zmq.hpp>
+#include <CLI/CLI.hpp>
 
 // Store the peripheral instances in a private namespace.
 // Limits peripheral access to Target::peripherals below.
@@ -25,14 +26,10 @@ std::string MakeAddress(int port) { return "tcp://localhost:" + std::to_string(p
 
 zmq::context_t zmq_ctx{1};
 
-Platform::Can::HostPeripheral host_can1{zmq_ctx, MakeAddress(CAN1_PORTS.send),
-                                        MakeAddress(CAN1_PORTS.receive)};
-
-Platform::Can::HostPeripheral host_can2{zmq_ctx, MakeAddress(CAN2_PORTS.send),
-                                        MakeAddress(CAN2_PORTS.receive)};
-
+Platform::Can::HostPeripheral host_can1{};
+Platform::Can::HostPeripheral host_can2{};
 Platform::I2c::HostPeripheral host_i2c{};
-Platform::Clock::HostPeripheral host_clock;
+Platform::Clock::HostPeripheral host_clock{};
 
 } // namespace
 
@@ -45,6 +42,33 @@ constinit Peripherals peripherals{
     .clock = host_clock,
 };
 
-void Init() { printf("Running on host!\n"); }
+void Init(int argc, char* argv[]) {
+    CLI::App app;
+
+    int port_offset{};
+    app.add_option("--port-offset", port_offset, "Offset for ZMQ ports")
+        ->check(CLI::Range(0, 1000));
+
+    try {
+        app.parse(argc, argv);
+    } catch (const CLI::ParseError& e) {
+        int parser_exit_code = app.exit(e);
+        std::exit(parser_exit_code);
+    }
+
+    if (!host_can1.Start(zmq_ctx, MakeAddress(CAN1_PORTS.send + port_offset),
+                         MakeAddress(CAN1_PORTS.receive + port_offset))) {
+        fprintf(stderr, "Failed to start CAN1. Check for port conflicts.\n");
+        std::exit(EXIT_FAILURE);
+    }
+    if (!host_can2.Start(zmq_ctx, MakeAddress(CAN2_PORTS.send + port_offset),
+                         MakeAddress(CAN2_PORTS.receive + port_offset))) {
+        fprintf(stderr, "Failed to start CAN2. Check for port conflicts.\n");
+        std::exit(EXIT_FAILURE);
+    }
+
+    printf("Host port offset: %d\n", port_offset);
+    printf("Running on host!\n");
+}
 
 } // namespace Target
