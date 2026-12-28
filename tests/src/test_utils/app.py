@@ -1,5 +1,5 @@
-import sys
 import subprocess
+import sys
 from pathlib import Path
 
 APPS = ["front", "rear"]
@@ -9,10 +9,9 @@ HOST_APP_DIR = REPO_ROOT / "build" / "host" / "embedded" / "app"
 EXE_SUFFIX = ".exe" if sys.platform == "win32" else ""
 
 
-def run_app(app_name: str,
-            *args: str,
-            expected_code: int | None = 0,
-            timeout: float = 10) -> subprocess.CompletedProcess[str]:
+def run_app(
+    app_name: str, *args: str, expected_code: int | None = 0, timeout: float = 10
+) -> subprocess.CompletedProcess[str]:
     """Run a host app until it exits. Pass expected_code=None to skip the exit code check."""
     result = subprocess.run(
         [str(_get_executable_path(app_name)), *args],

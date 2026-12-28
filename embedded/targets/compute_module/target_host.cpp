@@ -56,15 +56,13 @@ void Init(int argc, char* argv[]) {
         std::exit(parser_exit_code);
     }
 
-    if (!host_can1.Start(zmq_ctx,
-                    MakeAddress(CAN1_PORTS.send + port_offset),
-                    MakeAddress(CAN1_PORTS.receive + port_offset))) {
+    if (!host_can1.Start(zmq_ctx, MakeAddress(CAN1_PORTS.send + port_offset),
+                         MakeAddress(CAN1_PORTS.receive + port_offset))) {
         fprintf(stderr, "Failed to start CAN1. Check for port conflicts.\n");
         std::exit(EXIT_FAILURE);
     }
-    if (!host_can2.Start(zmq_ctx,
-                    MakeAddress(CAN2_PORTS.send + port_offset),
-                    MakeAddress(CAN2_PORTS.receive + port_offset))) {
+    if (!host_can2.Start(zmq_ctx, MakeAddress(CAN2_PORTS.send + port_offset),
+                         MakeAddress(CAN2_PORTS.receive + port_offset))) {
         fprintf(stderr, "Failed to start CAN2. Check for port conflicts.\n");
         std::exit(EXIT_FAILURE);
     }

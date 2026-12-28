@@ -23,7 +23,7 @@ bool HostPeripheral::Start(zmq::context_t& zmq_ctx,
         sub_socket.connect(sub_endpoint);
     } catch (const zmq::error_t& e) {
         fprintf(stderr, "Failed to start CAN (send %s, receive %s): %s\n",
-                pub_endpoint.c_str(), sub_endpoint.c_str(), e.what());
+            pub_endpoint.c_str(), sub_endpoint.c_str(), e.what());
         return false;
     }
 
