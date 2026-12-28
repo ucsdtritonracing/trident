@@ -15,6 +15,10 @@ Checks: >
 
 WarningsAsErrors: 'cppcoreguidelines-virtual-class-destructor'
 
+# Report warnings in our own headers, but not in the generated CubeMX code they include.
+HeaderFilterRegex: '.*'
+ExcludeHeaderFilterRegex: 'cubemx'
+
 CheckOptions:
   - key: readability-identifier-naming.ClassCase
     value: CamelCase
