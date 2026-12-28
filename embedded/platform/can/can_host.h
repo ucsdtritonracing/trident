@@ -14,8 +14,7 @@ public:
      *
      * @returns false if ZMQ context is invalid, or sockets fail to bind. Otherwise true.
      */
-    bool Start(zmq::context_t& zmq_ctx,
-               const std::string& pub_endpoint,
+    bool Start(zmq::context_t& zmq_ctx, const std::string& pub_endpoint,
                const std::string& sub_endpoint);
 
     SendStatus Send(const Message& message) override;

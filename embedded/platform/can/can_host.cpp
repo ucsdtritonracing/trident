@@ -7,8 +7,7 @@
 
 namespace Platform::Can {
 
-bool HostPeripheral::Start(zmq::context_t& zmq_ctx,
-                           const std::string& pub_endpoint,
+bool HostPeripheral::Start(zmq::context_t& zmq_ctx, const std::string& pub_endpoint,
                            const std::string& sub_endpoint) {
     sub_socket = zmq::socket_t{zmq_ctx, zmq::socket_type::sub};
     pub_socket = zmq::socket_t{zmq_ctx, zmq::socket_type::pub};
@@ -22,8 +21,8 @@ bool HostPeripheral::Start(zmq::context_t& zmq_ctx,
         pub_socket.bind(pub_endpoint);
         sub_socket.connect(sub_endpoint);
     } catch (const zmq::error_t& e) {
-        fprintf(stderr, "Failed to start CAN (send %s, receive %s): %s\n",
-            pub_endpoint.c_str(), sub_endpoint.c_str(), e.what());
+        fprintf(stderr, "Failed to start CAN (send %s, receive %s): %s\n", pub_endpoint.c_str(),
+                sub_endpoint.c_str(), e.what());
         return false;
     }
 
