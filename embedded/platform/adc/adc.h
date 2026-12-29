@@ -17,7 +17,7 @@ struct Reading {
      * @warning This value represents the voltage before it enters the carrier board, NOT the
      * voltage at the ADC pin.
      */
-    float volts;
+    float volts{0};
 
     /**
      * @brief Incremented each time the converter produces a new value.
@@ -25,7 +25,7 @@ struct Reading {
      * @details Unchanged across reads if no new conversion completed in between, which lets the
      * caller detect a stalled converter.
      */
-    std::uint32_t sequence_num;
+    std::uint32_t sequence_num{0};
 };
 
 /**
@@ -37,13 +37,13 @@ struct Reading {
 struct PeripheralStatus {
     /// The number of ADC overruns, where a conversion completed before DMA transferred the
     /// previous one.
-    std::uint32_t overrun_count = 0;
+    std::uint32_t overrun_count{0};
 
     /// The number of times the peripheral faulted.
-    std::uint32_t error_count = 0;
+    std::uint32_t error_count{0};
 
     /// The number of times the peripheral was restarted.
-    std::uint32_t restart_count = 0;
+    std::uint32_t restart_count{0};
 };
 
 /**
