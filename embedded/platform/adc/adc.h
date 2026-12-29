@@ -64,6 +64,8 @@ public:
 
     /**
      * Gets the status of the analog input peripheral.
+     * @warning On STM32, the reported status is for the whole ADC, not just a single AnalogInput.
+     * Multiple AnalogInputs on the same ADC share the status.
      * @return The status of the peripheral.
      */
     virtual PeripheralStatus GetStatus() const = 0;
