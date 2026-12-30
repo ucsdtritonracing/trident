@@ -4,7 +4,7 @@ Merge compile_commands.json from one or more build directories into a single
 compile_commands.json, for clangd.
 
 Usage (run from the repo root, e.g. via `just`):
-    python tools/generators/merge_compile_commands.py -b build/stm32 -b build/host
+    python -m tools.generators.merge_compile_commands -b build/stm32 -b build/host
 """
 
 import argparse
