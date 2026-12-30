@@ -10,6 +10,10 @@ if(EMBEDDED_PLATFORM STREQUAL "stm32")
     # 'embedded_target_cubemx' target.
     add_subdirectory(cubemx/cmake/stm32cubemx)
 
+    # Treat the generated CubeMX headers as system headers for everything that links
+    # them. This allows clang-tidy to skip checking generated code. Requires CMake 3.25.
+    set_target_properties(stm32cubemx PROPERTIES SYSTEM TRUE)
+
     # Restore the original project name
     set(CMAKE_PROJECT_NAME ${ORIGINAL_PROJECT_NAME})
 
