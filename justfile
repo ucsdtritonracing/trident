@@ -11,7 +11,7 @@ wipe:
 
 
 configure target="all": 
-    python -m tools.linter.cmake_target configure {{target}}
+    python -m tools.cmake_target configure {{target}}
 
 
 compile-commands-host:
@@ -27,11 +27,11 @@ compile-commands-stm32:
 
 
 build target="all": (configure target)
-    python -m tools.linter.cmake_target build {{target}}
+    python -m tools.cmake_target build {{target}}
 
 
 clean target="all":
-    python -m tools.linter.cmake_target clean {{target}}
+    python -m tools.cmake_target clean {{target}}
 
 
 run app: (build "host")
@@ -40,11 +40,19 @@ run app: (build "host")
 
 
 format-check target = "all":
-    python -m tools.linter.lint check {{target}}
+    python -m tools.code_quality format {{target}} --check
 
 
 format target = "all":
-    python -m tools.linter.lint fix {{target}}
+    python -m tools.code_quality format {{target}}
+
+
+lint-check target = "all":
+    python -m tools.code_quality lint {{target}} --check
+
+
+lint target = "all":
+    python -m tools.code_quality lint {{target}}
 
 
 unit-test: (build "host")
@@ -53,6 +61,7 @@ unit-test: (build "host")
 
 integration-test:
     pytest tests/integration -v
+
 
 build-proto: 
     python -m tools.generators.proto_compile

@@ -15,9 +15,10 @@ silently skipped.
 import json
 from pathlib import Path
 
+from tools.cmake_target import run_cmake
+from tools.code_quality.clang_tidy_args import host_args, stm32_args
+from tools.code_quality.common import find_files, run, run_batched
 from tools.core import COMPILE_COMMANDS_HOST_PATH, COMPILE_COMMANDS_STM32_PATH, REPO_ROOT
-from tools.linter.clang_tidy_args import host_args, stm32_args
-from tools.linter.lint_common import find_files, run, run_batched
 
 CPP_EXTENSIONS = {".cpp", ".cc", ".cxx", ".c", ".h", ".hpp"}
 CPP_EXCLUDE_DIRS = {
@@ -90,21 +91,29 @@ def _warn_untracked(all_files: set[Path], known: set[Path]) -> None:
         print(f"  {f}")
 
 
-def cpp_check() -> bool:
-    ok = True
+def format_cpp(check: bool) -> bool:
+    file_paths = find_files(CPP_EXTENSIONS, CPP_EXCLUDE_DIRS)
+    if not file_paths:
+        return True
 
-    # find_files() is the single source of truth for "every C++ file that
-    # exists" - used for clang-format directly, and as the universe we
-    # cross-check the compile databases against for clang-tidy coverage.
-    cpp_files = find_files(CPP_EXTENSIONS, CPP_EXCLUDE_DIRS)
-    if cpp_files:
+    file_strs = list(map(str, file_paths))
+    if check:
         print("Checking C++ formatting...")
-        if not run_batched(
-            ["clang-format", "--style=file", "--dry-run", "--Werror"], list(map(str, cpp_files))
-        ):
-            ok = False
+        return run_batched(["clang-format", "--style=file", "--dry-run", "--Werror"], file_strs)
+    else:
+        print("Formatting C++ files...")
+        return run_batched(["clang-format", "--style=file", "-i"], file_strs)
 
-    all_rel_files = {p.relative_to(REPO_ROOT) for p in cpp_files}
+
+def lint_cpp() -> bool:
+    file_paths = find_files(CPP_EXTENSIONS, CPP_EXCLUDE_DIRS)
+    if not file_paths:
+        return True
+
+    ok = True
+    run_cmake("configure", "all")
+
+    all_rel_files = {p.relative_to(REPO_ROOT) for p in file_paths}
     host_files = _db_files(COMPILE_COMMANDS_HOST_PATH)
     stm32_files = _db_files(COMPILE_COMMANDS_STM32_PATH)
     _warn_untracked(all_rel_files, host_files | stm32_files)
@@ -122,11 +131,3 @@ def cpp_check() -> bool:
             ok = False
 
     return ok
-
-
-def cpp_fix() -> None:
-    cpp_files = find_files(CPP_EXTENSIONS, CPP_EXCLUDE_DIRS)
-    if not cpp_files:
-        return
-    print("Formatting C++ files...")
-    run_batched(["clang-format", "--style=file", "-i"], list(map(str, cpp_files)))

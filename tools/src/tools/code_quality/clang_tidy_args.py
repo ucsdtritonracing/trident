@@ -2,13 +2,15 @@
 """Print extra clang-tidy arguments for a given build target.
 
 Usage:
-    python3 tools/generators/clang_tidy_args.py host
-    python3 tools/generators/clang_tidy_args.py stm32
+    python3 -m tools.code_quality.clang_tidy_args host
+    python3 -m tools.code_quality.clang_tidy_args stm32
 
-For "host": on macOS, resolves the active SDK path via `xcrun` and emits
-    --extra-arg=--sysroot=<sdk_path>
-so clang-tidy can find the system headers. On other platforms it prints
-nothing.
+For "host": asks the compiler in build/host/compile_commands.json for its
+default include search paths, then emits
+    --extra-arg=--sysroot=<sdk_path>   (macOS only, found via `xcrun`)
+    --extra-arg=--target=<triple>      (Windows and Cygwin only)
+    --extra-arg=-isystem<dir>          (one per system include dir)
+so clang-tidy can find the system headers.
 
 For "stm32": inspects build/stm32/compile_commands.json to find the
 cross-compiler and reuses that entry's actual compile flags (target
@@ -20,7 +22,7 @@ so clang-tidy can parse code compiled for the ARM target.
 
 Args are printed space-separated on a single line, ready to be captured
 into a shell variable, e.g.:
-    stm32_tidy_args=$(python3 tools/generators/clang_tidy_args.py stm32)
+    stm32_tidy_args=$(python3 -m tools.code_quality.clang_tidy_args stm32)
 """
 
 import argparse

@@ -2,16 +2,16 @@
 """Run a cmake action (configure, build, or clean) against one or all presets.
 
 Usage:
-    python3 tools/cmake_target.py configure [all|host|stm32]
-    python3 tools/cmake_target.py build [all|host|stm32]
-    python3 tools/cmake_target.py clean [all|host|stm32]
+    python3 -m tools.cmake_target configure [all|host|stm32]
+    python3 -m tools.cmake_target build [all|host|stm32]
+    python3 -m tools.cmake_target clean [all|host|stm32]
 
 "all" (the default) runs stm32 then host
 """
 
 import argparse
-import subprocess
-import sys
+
+from tools.code_quality.common import run
 
 PRESETS = ["stm32", "host"]
 
@@ -22,19 +22,8 @@ ACTIONS = {
 }
 
 
-def run(cmd: list[str]) -> None:
-    print(f"$ {' '.join(cmd)}")
-    result = subprocess.run(cmd)
-    if result.returncode != 0:
-        sys.exit(result.returncode)
-
-
 def run_cmake(action: str, target: str = "all") -> None:
-    """Run `action` (configure/build/clean) against `target` (all/host/stm32).
-
-    Pulled out of main() so other tools (tools/lint.py) can call this
-    directly.
-    """
+    """Run `action` (configure/build/clean) against `target` (all/host/stm32)."""
     presets = PRESETS if target == "all" else [target]
     for preset in presets:
         run(ACTIONS[action](preset))
