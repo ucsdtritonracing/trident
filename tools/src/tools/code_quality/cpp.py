@@ -110,13 +110,15 @@ def lint_cpp() -> bool:
     if not file_paths:
         return True
 
-    ok = True
-    run_cmake("configure", "all")
+    if not run_cmake("configure", "all"):
+        return False
 
     all_rel_files = {p.relative_to(REPO_ROOT) for p in file_paths}
     host_files = _db_files(COMPILE_COMMANDS_HOST_PATH)
     stm32_files = _db_files(COMPILE_COMMANDS_STM32_PATH)
     _warn_untracked(all_rel_files, host_files | stm32_files)
+
+    ok = True
 
     print("Linting host code with build/host compile database...")
     extra_args = host_args()

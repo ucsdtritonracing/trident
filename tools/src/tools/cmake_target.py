@@ -10,6 +10,7 @@ Usage:
 """
 
 import argparse
+import sys
 
 from tools.code_quality.common import run
 
@@ -22,11 +23,15 @@ ACTIONS = {
 }
 
 
-def run_cmake(action: str, target: str = "all") -> None:
+def run_cmake(action: str, target: str = "all") -> bool:
     """Run `action` (configure/build/clean) against `target` (all/host/stm32)."""
     presets = PRESETS if target == "all" else [target]
     for preset in presets:
-        run(ACTIONS[action](preset))
+        return_code = run(ACTIONS[action](preset))
+        if return_code != 0:
+            return False
+
+    return True
 
 
 def main() -> None:
@@ -35,7 +40,8 @@ def main() -> None:
     parser.add_argument("target", nargs="?", default="all", choices=["all", "host", "stm32"])
     args = parser.parse_args()
 
-    run_cmake(args.action, args.target)
+    if not run_cmake(args.action, args.target):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
