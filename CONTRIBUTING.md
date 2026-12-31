@@ -27,22 +27,28 @@ This repository uses `just` to run formatting and linting checks.
 ### C++
 
 Format C++ code: `just format cpp`\
-Check C++ formatting and linting: `just format-check cpp`
+Check C++ code formatting: `just format-check cpp`\
+Lint C++ code: `just lint cpp` (only reports issues, same as `just lint-check cpp`)
 
 C++ formatting uses `clang-format`, and linting uses `clang-tidy`.
 
 ### Python
 
 Format Python code: `just format python`\
-Check Python formatting and linting: `just format-check python`
+Check Python code formatting: `just format-check python`\
+Lint Python code and apply safe fixes: `just lint python`\
+Lint Python code without modification: `just lint-check python`
 
 Python formatting and linting uses Ruff.
 
 ### All Languages
 
 Format all supported languages: `just format`\
-Check all supported languages: `just format-check`\
-Run `just format` and `just format-check` before submitting a pull request.
+Check formatting for all supported languages: `just format-check`\
+Lint all supported languages and apply safe Python fixes: `just lint`\
+Check linting for all supported languages: `just lint-check`
+
+Run `just lint` and `just format` before submitting a pull request.
 
 ## C++ Naming Conventions
 
