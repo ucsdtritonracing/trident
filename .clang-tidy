@@ -11,9 +11,14 @@ Checks: >
   -readability-magic-numbers,
   -readability-identifier-length,
   -readability-function-cognitive-complexity,
+  -readability-uppercase-literal-suffix,
   cppcoreguidelines-virtual-class-destructor,
 
 WarningsAsErrors: 'cppcoreguidelines-virtual-class-destructor'
+
+# Report warnings in our own headers, but not in the generated CubeMX code they include.
+HeaderFilterRegex: '.*'
+ExcludeHeaderFilterRegex: 'cubemx'
 
 CheckOptions:
   - key: readability-identifier-naming.ClassCase

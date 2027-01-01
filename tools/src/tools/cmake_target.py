@@ -2,16 +2,17 @@
 """Run a cmake action (configure, build, or clean) against one or all presets.
 
 Usage:
-    python3 tools/cmake_target.py configure [all|host|stm32]
-    python3 tools/cmake_target.py build [all|host|stm32]
-    python3 tools/cmake_target.py clean [all|host|stm32]
+    python3 -m tools.cmake_target configure [all|host|stm32]
+    python3 -m tools.cmake_target build [all|host|stm32]
+    python3 -m tools.cmake_target clean [all|host|stm32]
 
 "all" (the default) runs stm32 then host
 """
 
 import argparse
-import subprocess
 import sys
+
+from tools.code_quality.common import run
 
 PRESETS = ["stm32", "host"]
 
@@ -22,22 +23,15 @@ ACTIONS = {
 }
 
 
-def run(cmd: list[str]) -> None:
-    print(f"$ {' '.join(cmd)}")
-    result = subprocess.run(cmd)
-    if result.returncode != 0:
-        sys.exit(result.returncode)
-
-
-def run_cmake(action: str, target: str = "all") -> None:
-    """Run `action` (configure/build/clean) against `target` (all/host/stm32).
-
-    Pulled out of main() so other tools (tools/lint.py) can call this
-    directly.
-    """
+def run_cmake(action: str, target: str = "all") -> bool:
+    """Run `action` (configure/build/clean) against `target` (all/host/stm32)."""
     presets = PRESETS if target == "all" else [target]
     for preset in presets:
-        run(ACTIONS[action](preset))
+        return_code = run(ACTIONS[action](preset))
+        if return_code != 0:
+            return False
+
+    return True
 
 
 def main() -> None:
@@ -46,7 +40,8 @@ def main() -> None:
     parser.add_argument("target", nargs="?", default="all", choices=["all", "host", "stm32"])
     args = parser.parse_args()
 
-    run_cmake(args.action, args.target)
+    if not run_cmake(args.action, args.target):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

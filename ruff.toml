@@ -3,13 +3,15 @@ target-version = "py311"
 extend-exclude = [
     "build",
     ".git",
+    ".pixi",
     ".venv",
     "venv",
     "__pycache__",
     "node_modules",
     "dist",
     "site-packages",
-    "odyssey/src/odyssey/protocol"
+    "odyssey/src/odyssey/protocol",
+    "*.md"      # Ruff formats Python code blocks in .md files for some reason
 ]
 
 [lint]

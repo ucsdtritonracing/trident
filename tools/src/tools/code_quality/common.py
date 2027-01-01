@@ -1,18 +1,8 @@
-#!/usr/bin/env python3
-"""Shared helpers for tools/lint_cpp.py and tools/lint_python.py.
-
-Kept separate from tools/lint.py so the entry point stays a thin
-dispatcher and the cpp/python implementations aren't reaching into each
-other's modules.
-"""
-
+import os
 import subprocess
 from pathlib import Path
 
 from tools.core import REPO_ROOT
-
-# Directory names excluded at any depth when walking the tree for files.
-COMMON_EXCLUDE_DIRS = {"build", ".git", ".venv", "venv", "node_modules", "dist", "site-packages"}
 
 # Don't print more than this many argv entries for a single command; long
 # batched file lists get summarized instead so the terminal doesn't flood.
@@ -60,22 +50,12 @@ def run_batched(base_cmd: list[str], files: list[str], max_arg_chars: int = 6000
 def find_files(extensions: set[str], exclude_dirs: set[str]) -> list[Path]:
     """Find files under REPO_ROOT with the given extensions, skipping excluded dirs.
 
-    exclude_dirs entries may be a bare directory name (e.g. "build" or
-    ".venv"), which is excluded at ANY depth, or a "a/b" style repo-relative
-    path, which is only excluded at that exact location.
+    exclude_dirs entries are bare directory names (e.g. "build" or ".venv"),
+    which are excluded at any depth.
     """
-    bare_names = {d for d in exclude_dirs if "/" not in d}
-    anchored_parts = [tuple(d.split("/")) for d in exclude_dirs if "/" in d]
-
     matches: list[Path] = []
-    for path in sorted(REPO_ROOT.rglob("*")):
-        if not path.is_file() or path.suffix not in extensions:
-            continue
-        rel_parts = path.relative_to(REPO_ROOT).parts
-        dir_parts = rel_parts[:-1]  # exclude checks apply to directory components only
-        if any(name in dir_parts for name in bare_names):
-            continue
-        if any(rel_parts[: len(prefix)] == prefix for prefix in anchored_parts):
-            continue
-        matches.append(path)
-    return matches
+    for root, dirs, files in os.walk(REPO_ROOT):
+        # Editing dirs in place stops os.walk from entering the excluded directories.
+        dirs[:] = [d for d in dirs if d not in exclude_dirs]
+        matches += [Path(root, f) for f in files if Path(f).suffix in extensions]
+    return sorted(matches)
